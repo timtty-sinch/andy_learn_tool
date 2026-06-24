@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# uv
+.uv/
+
+# Generated learning drafts (written by write_proposal)
+learning_proposal.md
+**/learning_proposal.md
+
+# Editor / IDE
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
