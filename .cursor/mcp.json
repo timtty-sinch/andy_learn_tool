@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "agy": {
+    "andy": {
       "command": "uv",
       "args": [
         "run",
-        "agy_learn_mcp.py"
+        "andy_learn_mcp.py"
       ]
     }
   }

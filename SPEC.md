@@ -1,11 +1,11 @@
-# Software Specification: `agy-learn` MCP Plugin (`SPEC.md`)
+# Software Specification: `andy-learn` MCP Plugin (`SPEC.md`)
 
 This document defines the architecture, exposed interfaces, directory structures, and step-by-step workflow specifications for the `/learn` Model Context Protocol (MCP) server.
 
 ---
 
 ## 1. Overview & System Context
-The `agy-learn` (registered as `agy`) MCP server is a stdio-based utility designed to mimic the behavior of the Google Antigravity TUI slash command `/learn` in external agent harnesses like **Claude Code (Claude CLI)** and **Cursor**. 
+The `andy-learn` (registered as `andy`) MCP server is a stdio-based utility designed to mimic the behavior of the Google Antigravity TUI slash command `/learn` in external agent harnesses like **Claude Code (Claude CLI)** and **Cursor**. 
 
 It enables agents to inspect their own history, summarize corrections, generate formatted rules and skills, and write them back into the workspace or global directories after user approval.
 
@@ -17,7 +17,7 @@ It enables agents to inspect their own history, summarize corrections, generate 
                             | Model Context Protocol (stdio)
                             v
        +--------------------+--------------------+
-       |          "agy" MCP Server (Python)      |
+       |          "andy" MCP Server (Python)      |
        +-----+--------------------------------+--+
              |                                |
              | reads/writes                   | reads/writes
@@ -128,7 +128,7 @@ sequenceDiagram
     autonumber
     actor User
     participant Agent as AI Agent (Claude/Cursor)
-    participant MCP as "agy" MCP Server
+    participant MCP as "andy" MCP Server
     participant FS as File System
 
     User->>Agent: Prompt: "Run learn prompt / workflow"
@@ -158,6 +158,6 @@ sequenceDiagram
 - **Transport**: `stdio` (Standard Input/Output)
 - **Dependency Management**: Standard Python inline script metadata (PEP 723) defining dependencies (`mcp`, `pydantic`). Running the file via `uv run` ensures on-the-fly sandbox installation of dependencies:
   ```bash
-  uv run agy_learn_mcp.py
+  uv run andy_learn_mcp.py
   ```
 - **Error Handling**: Missing directories are automatically created when rules or skills are applied. Read tools catch `FileNotFoundError` and return clean, model-friendly error messages rather than crashing the stdio pipe.

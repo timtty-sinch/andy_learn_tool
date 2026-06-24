@@ -18,7 +18,7 @@ from mcp.server.fastmcp import FastMCP
 __version__ = "0.1.0"
 
 # Initialize FastMCP server
-mcp = FastMCP("agy")
+mcp = FastMCP("andy")
 
 def get_global_dir() -> Path:
     """Get the expanded global configuration directory."""
@@ -331,22 +331,22 @@ Please follow this exact workflow:
 # ==============================================================================
 
 ASSISTED_SETUP_PROMPT = (
-    "I want to install the agy learn MCP server "
-    "(https://github.com/littlebearapps/agy_learn_tool) and register it with "
+    "I want to install the andy learn MCP server "
+    "(https://github.com/littlebearapps/andy_learn_tool) and register it with "
     "my coding agent so I can run the /learn workflow. Please guide me "
-    "step-by-step: install it with `uv tool install`, then run `agy setup` to "
+    "step-by-step: install it with `uv tool install`, then run `andy setup` to "
     "register the MCP server with my agent (Claude Code or Cursor)."
 )
 
 
 def launch_command() -> List[str]:
-    """The command an agent should run to start the agy MCP server.
+    """The command an agent should run to start the andy MCP server.
 
-    Prefers the installed `agy` console script (via `uv tool install`); falls
+    Prefers the installed `andy` console script (via `uv tool install`); falls
     back to running this script directly with `uv run` for dev checkouts.
     """
-    if shutil.which("agy"):
-        return ["agy", "serve"]
+    if shutil.which("andy"):
+        return ["andy", "serve"]
     return ["uv", "run", str(Path(__file__).resolve()), "serve"]
 
 
@@ -354,20 +354,20 @@ def _register_claude_code(cmd: List[str]) -> None:
     """Register the server with Claude Code via the `claude` CLI."""
     if not shutil.which("claude"):
         print("  ! `claude` CLI not found on PATH. Install Claude Code, then run:")
-        print(f"      claude mcp add agy --scope user -- {' '.join(cmd)}")
+        print(f"      claude mcp add andy --scope user -- {' '.join(cmd)}")
         return
-    full = ["claude", "mcp", "add", "agy", "--scope", "user", "--", *cmd]
+    full = ["claude", "mcp", "add", "andy", "--scope", "user", "--", *cmd]
     print(f"  > {' '.join(full)}")
     result = subprocess.run(full)
     if result.returncode == 0:
-        print("  ✓ Registered 'agy' with Claude Code (user scope).")
+        print("  ✓ Registered 'andy' with Claude Code (user scope).")
     else:
         print("  ! Claude registration failed (it may already exist). "
-              "Remove it first with: claude mcp remove agy")
+              "Remove it first with: claude mcp remove andy")
 
 
 def _register_cursor(cmd: List[str], global_scope: bool) -> None:
-    """Write/merge the agy entry into a Cursor mcp.json config."""
+    """Write/merge the andy entry into a Cursor mcp.json config."""
     if global_scope:
         config_path = Path("~/.cursor/mcp.json").expanduser()
     else:
@@ -382,23 +382,23 @@ def _register_cursor(cmd: List[str], global_scope: bool) -> None:
             print(f"  ! {config_path} is not valid JSON; leaving it untouched.")
             return
 
-    data.setdefault("mcpServers", {})["agy"] = {
+    data.setdefault("mcpServers", {})["andy"] = {
         "command": cmd[0],
         "args": cmd[1:],
     }
     config_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"  ✓ Wrote 'agy' entry to {config_path}")
+    print(f"  ✓ Wrote 'andy' entry to {config_path}")
 
 
 def cmd_setup() -> int:
-    """Interactive wizard that registers the agy MCP server with an agent."""
+    """Interactive wizard that registers the andy MCP server with an agent."""
     print("=" * 60)
-    print(" agy learn — setup wizard")
+    print(" andy learn — setup wizard")
     print("=" * 60)
     cmd = launch_command()
     print(f"\nServer launch command: {' '.join(cmd)}\n")
 
-    print("Which agent do you want to register agy with?")
+    print("Which agent do you want to register andy with?")
     print("  1) Claude Code")
     print("  2) Cursor")
     print("  3) Both")
@@ -426,10 +426,10 @@ def cmd_serve() -> int:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="agy",
-        description="agy learn — an MCP server that mimics the Antigravity /learn workflow.",
+        prog="andy",
+        description="andy learn — an MCP server that mimics the Antigravity /learn workflow.",
     )
-    parser.add_argument("--version", action="version", version=f"agy {__version__}")
+    parser.add_argument("--version", action="version", version=f"andy {__version__}")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("serve", help="Run the MCP server over stdio (default).")
     sub.add_parser("setup", help="Register the MCP server with your agent.")

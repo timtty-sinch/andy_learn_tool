@@ -1,4 +1,4 @@
-# Antigravity Learn MCP Server (`agy`)
+# Antigravity Learn MCP Server (`andy`)
 
 A Model Context Protocol (MCP) server that mimics the Google Antigravity TUI slash command `/learn` for external agent harnesses like **Cursor** and **Claude Code (Claude CLI)**.
 
@@ -33,20 +33,20 @@ brew install uv
 
 Copy this prompt and paste it into any AI assistant (Claude Code, Cursor, etc.). It will walk you through the rest:
 
-> I want to install the agy learn MCP server (https://github.com/littlebearapps/agy_learn_tool) and register it with my coding agent so I can run the /learn workflow. Please guide me step-by-step: install it with `uv tool install`, then run `agy setup` to register the MCP server with my agent (Claude Code or Cursor).
+> I want to install the andy learn MCP server (https://github.com/littlebearapps/andy_learn_tool) and register it with my coding agent so I can run the /learn workflow. Please guide me step-by-step: install it with `uv tool install`, then run `andy setup` to register the MCP server with my agent (Claude Code or Cursor).
 
-You can also print this prompt any time with `agy prompt`.
+You can also print this prompt any time with `andy prompt`.
 
 ### Option 2 — Manual install
 
 ```bash
-uv tool install git+https://github.com/littlebearapps/agy_learn_tool
-agy setup
+uv tool install git+https://github.com/littlebearapps/andy_learn_tool
+andy setup
 ```
 
-`agy setup` is an interactive wizard that asks which agent you use (**Claude Code**, **Cursor**, or both) and registers the server for you:
-- **Claude Code** → runs `claude mcp add agy --scope user -- agy serve`
-- **Cursor** → writes an `agy` entry into `.cursor/mcp.json` (workspace or global)
+`andy setup` is an interactive wizard that asks which agent you use (**Claude Code**, **Cursor**, or both) and registers the server for you:
+- **Claude Code** → runs `claude mcp add andy --scope user -- andy serve`
+- **Cursor** → writes an `andy` entry into `.cursor/mcp.json` (workspace or global)
 
 Verify Claude Code registration with `claude mcp list`. Restart your agent afterward.
 
@@ -54,22 +54,22 @@ Verify Claude Code registration with `claude mcp list`. Restart your agent after
 
 ```bash
 # Claude Code
-claude mcp add agy --scope user -- agy serve
+claude mcp add andy --scope user -- andy serve
 ```
 For Cursor, add to `.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "agy": { "command": "agy", "args": ["serve"] }
+    "andy": { "command": "andy", "args": ["serve"] }
   }
 }
 ```
 
 ### Running from a source checkout (dev)
 
-Without installing, run the script directly — `agy setup` will register `uv run` against the script path automatically:
+Without installing, run the script directly — `andy setup` will register `uv run` against the script path automatically:
 ```bash
-uv run agy_learn_mcp.py setup
+uv run andy_learn_mcp.py setup
 ```
 
 ---
@@ -92,6 +92,6 @@ Claude will:
 ### In Cursor Chat
 1. In the chat input, type `@` and select **Prompts** (if available) or simply tell the model:
    ```text
-   Run the agy prompt to extract and save lessons from our recent work.
+   Run the andy prompt to extract and save lessons from our recent work.
    ```
 2. The agent will read its context, write `learning_proposal.md` for your review, and wait for your confirmation to save the files.
