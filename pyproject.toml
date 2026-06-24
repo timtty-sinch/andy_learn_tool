@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agy-learn"
+version = "0.1.0"
+description = "An MCP server that mimics the Google Antigravity /learn workflow for Cursor and Claude Code."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Timothy Tremblay", email = "timothy.tremblay@sinch.com" }]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "mcp>=1.0.0",
+    "pydantic>=2.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/littlebearapps/agy_learn_tool"
+Repository = "https://github.com/littlebearapps/agy_learn_tool"
+
+[project.scripts]
+agy = "agy_learn_mcp:main"
+
+[tool.setuptools]
+py-modules = ["agy_learn_mcp"]

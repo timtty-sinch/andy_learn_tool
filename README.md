@@ -22,35 +22,55 @@ It allows agents to inspect their own history, propose new rules or skills, and 
 
 ---
 
-## Installation & Configuration
+## Install
 
-### 1. Prerequisites
-Ensure you have `uv` (a fast Python package manager) installed:
+You need [`uv`](https://docs.astral.sh/uv/) (a fast Python package manager):
 ```bash
 brew install uv
 ```
 
-### 2. Claude Code (Claude CLI)
-Register the server (run from the project root, or substitute the absolute path to `agy_learn_mcp.py`):
+### Option 1 — Assisted setup (recommended)
+
+Copy this prompt and paste it into any AI assistant (Claude Code, Cursor, etc.). It will walk you through the rest:
+
+> I want to install the agy learn MCP server (https://github.com/littlebearapps/agy_learn_tool) and register it with my coding agent so I can run the /learn workflow. Please guide me step-by-step: install it with `uv tool install`, then run `agy setup` to register the MCP server with my agent (Claude Code or Cursor).
+
+You can also print this prompt any time with `agy prompt`.
+
+### Option 2 — Manual install
+
 ```bash
-claude mcp add agy --scope user -- uv run "$(pwd)/agy_learn_mcp.py"
-```
-You can verify it with:
-```bash
-claude mcp list
+uv tool install git+https://github.com/littlebearapps/agy_learn_tool
+agy setup
 ```
 
-### 3. Cursor
-A workspace configuration has been written to [`.cursor/mcp.json`](file://./.cursor/mcp.json). Cursor automatically loads this server when opening this project folder.
+`agy setup` is an interactive wizard that asks which agent you use (**Claude Code**, **Cursor**, or both) and registers the server for you:
+- **Claude Code** → runs `claude mcp add agy --scope user -- agy serve`
+- **Cursor** → writes an `agy` entry into `.cursor/mcp.json` (workspace or global)
 
-To add this server **globally** in Cursor:
-1. Open Cursor Settings (**Cmd + ,**).
-2. Go to **Models** > **MCP**.
-3. Click **+ Add New MCP Server**.
-4. Configure it:
-   - **Name**: `agy`
-   - **Type**: `command`
-   - **Command**: `uv run /absolute/path/to/agy_learn_mcp.py`
+Verify Claude Code registration with `claude mcp list`. Restart your agent afterward.
+
+### Manual registration (without the wizard)
+
+```bash
+# Claude Code
+claude mcp add agy --scope user -- agy serve
+```
+For Cursor, add to `.cursor/mcp.json`:
+```json
+{
+  "mcpServers": {
+    "agy": { "command": "agy", "args": ["serve"] }
+  }
+}
+```
+
+### Running from a source checkout (dev)
+
+Without installing, run the script directly — `agy setup` will register `uv run` against the script path automatically:
+```bash
+uv run agy_learn_mcp.py setup
+```
 
 ---
 

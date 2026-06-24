@@ -7,9 +7,15 @@
 # ///
 import os
 import sys
+import json
+import shutil
+import argparse
+import subprocess
 from pathlib import Path
 from typing import Optional, List, Dict
 from mcp.server.fastmcp import FastMCP
+
+__version__ = "0.1.0"
 
 # Initialize FastMCP server
 mcp = FastMCP("agy")
@@ -320,5 +326,125 @@ Please follow this exact workflow:
    - After the user gives explicit approval, invoke the `apply_customization` tool with the finalized content to save the rules/skills.
 """
 
+# ==============================================================================
+# CLI / SETUP WIZARD
+# ==============================================================================
+
+ASSISTED_SETUP_PROMPT = (
+    "I want to install the agy learn MCP server "
+    "(https://github.com/littlebearapps/agy_learn_tool) and register it with "
+    "my coding agent so I can run the /learn workflow. Please guide me "
+    "step-by-step: install it with `uv tool install`, then run `agy setup` to "
+    "register the MCP server with my agent (Claude Code or Cursor)."
+)
+
+
+def launch_command() -> List[str]:
+    """The command an agent should run to start the agy MCP server.
+
+    Prefers the installed `agy` console script (via `uv tool install`); falls
+    back to running this script directly with `uv run` for dev checkouts.
+    """
+    if shutil.which("agy"):
+        return ["agy", "serve"]
+    return ["uv", "run", str(Path(__file__).resolve()), "serve"]
+
+
+def _register_claude_code(cmd: List[str]) -> None:
+    """Register the server with Claude Code via the `claude` CLI."""
+    if not shutil.which("claude"):
+        print("  ! `claude` CLI not found on PATH. Install Claude Code, then run:")
+        print(f"      claude mcp add agy --scope user -- {' '.join(cmd)}")
+        return
+    full = ["claude", "mcp", "add", "agy", "--scope", "user", "--", *cmd]
+    print(f"  > {' '.join(full)}")
+    result = subprocess.run(full)
+    if result.returncode == 0:
+        print("  ✓ Registered 'agy' with Claude Code (user scope).")
+    else:
+        print("  ! Claude registration failed (it may already exist). "
+              "Remove it first with: claude mcp remove agy")
+
+
+def _register_cursor(cmd: List[str], global_scope: bool) -> None:
+    """Write/merge the agy entry into a Cursor mcp.json config."""
+    if global_scope:
+        config_path = Path("~/.cursor/mcp.json").expanduser()
+    else:
+        config_path = Path.cwd() / ".cursor" / "mcp.json"
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+
+    data = {}
+    if config_path.exists():
+        try:
+            data = json.loads(config_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            print(f"  ! {config_path} is not valid JSON; leaving it untouched.")
+            return
+
+    data.setdefault("mcpServers", {})["agy"] = {
+        "command": cmd[0],
+        "args": cmd[1:],
+    }
+    config_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"  ✓ Wrote 'agy' entry to {config_path}")
+
+
+def cmd_setup() -> int:
+    """Interactive wizard that registers the agy MCP server with an agent."""
+    print("=" * 60)
+    print(" agy learn — setup wizard")
+    print("=" * 60)
+    cmd = launch_command()
+    print(f"\nServer launch command: {' '.join(cmd)}\n")
+
+    print("Which agent do you want to register agy with?")
+    print("  1) Claude Code")
+    print("  2) Cursor")
+    print("  3) Both")
+    choice = input("Select [1/2/3] (default 1): ").strip() or "1"
+
+    if choice in ("1", "3"):
+        print("\nClaude Code:")
+        _register_claude_code(cmd)
+
+    if choice in ("2", "3"):
+        print("\nCursor:")
+        scope = input("  Scope — (w)orkspace or (g)lobal? [w]: ").strip().lower() or "w"
+        _register_cursor(cmd, global_scope=scope.startswith("g"))
+
+    print("\nDone. Restart your agent if it was already running, then try:")
+    print('  "Use the learn prompt to analyze this session and persist rules/skills."')
+    return 0
+
+
+def cmd_serve() -> int:
+    """Run the MCP server over stdio."""
+    mcp.run(transport="stdio")
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="agy",
+        description="agy learn — an MCP server that mimics the Antigravity /learn workflow.",
+    )
+    parser.add_argument("--version", action="version", version=f"agy {__version__}")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("serve", help="Run the MCP server over stdio (default).")
+    sub.add_parser("setup", help="Register the MCP server with your agent.")
+    sub.add_parser("prompt", help="Print the assisted-setup prompt to copy into any AI.")
+
+    args = parser.parse_args(argv)
+
+    if args.command == "setup":
+        return cmd_setup()
+    if args.command == "prompt":
+        print(ASSISTED_SETUP_PROMPT)
+        return 0
+    # Default (no subcommand) and "serve" both start the server.
+    return cmd_serve()
+
+
 if __name__ == "__main__":
-    mcp.run(transport='stdio')
+    sys.exit(main())

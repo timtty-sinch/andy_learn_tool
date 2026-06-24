@@ -22,6 +22,11 @@ learning_proposal.md
 .idea/
 *.swp
 
+# Secrets / environment
+.env
+.env*
+!.env.example
+
 # OS
 .DS_Store
 Thumbs.db
