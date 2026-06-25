@@ -331,11 +331,10 @@ Please follow this exact workflow:
 # ==============================================================================
 
 ASSISTED_SETUP_PROMPT = (
-    "I want to install the andy learn MCP server "
-    "(https://github.com/timtty-sinch/andy_learn_tool) and register it with "
-    "my coding agent so I can run the /learn workflow. Please guide me "
-    "step-by-step: install it with `uv tool install`, then run `andy setup` to "
-    "register the MCP server with my agent (Claude Code or Cursor)."
+    "I want to install andy learn "
+    "(https://github.com/timtty-sinch/andy_learn_tool) to run the /learn "
+    "workflow in Claude Code or Cursor. Please guide me step-by-step, "
+    "including installing it and running the setup wizard."
 )
 
 
