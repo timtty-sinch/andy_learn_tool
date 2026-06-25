@@ -16,8 +16,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/littlebearapps/andy_learn_tool"
-Repository = "https://github.com/littlebearapps/andy_learn_tool"
+Homepage = "https://github.com/timtty-sinch/andy_learn_tool"
+Repository = "https://github.com/timtty-sinch/andy_learn_tool"
 
 [project.scripts]
 andy = "andy_learn_mcp:main"
